@@ -61,19 +61,18 @@ def check_for_modification(hashList : dict):
         return None
         
 
-def register_startup_windows():
-    script_path = os.path.abspath(sys.argv[0])
-    task_name = "FileIntegrityMonitor"
-    cmd = f'schtasks /create /tn "{task_name}" /tr "pythonw.exe {script_path}" /sc onlogon /f'
-    subprocess.run(cmd, shell=True) 
-    
-
-def register_startup_linux():
-    home = os.path.expanduser("~")
-    service_path = os.path.join(home, ".config/systemd/user/fim.service")
-    script_path = os.path.abspath(sys.argv[0])
-    
-    unit_content = f"""[Unit]
+def register_startup(arch="nt"):
+    if arch == "nt":
+        script_path = os.path.abspath(sys.argv[0])
+        task_name = "FileIntegrityMonitor"
+        cmd = f'schtasks /create /tn "{task_name}" /tr "pythonw.exe {script_path}" /sc onlogon /f'
+        subprocess.run(cmd, shell=True) 
+    else:
+        home = os.path.expanduser("~")
+        service_path = os.path.join(home, ".config/systemd/user/fim.service")
+        script_path = os.path.abspath(sys.argv[0])
+        
+        unit_content = f"""[Unit]
 Description=FIM Startup Service
 
 [Service]
@@ -83,11 +82,12 @@ Restart=always
 [Install]
 WantedBy=default.target
 """
-    os.makedirs(os.path.dirname(service_path), exist_ok=True)
-    with open(service_path, "w") as f:
-        f.write(unit_content)
-    try:
-        subprocess.run(["systemctl", "--user", "enable", "fim.service"], check=True)
-    except subprocess.CalledProcessError as e:
-        print(f"Failed to enable the Service. Error : {e}")        
-    
+        os.makedirs(os.path.dirname(service_path), exist_ok=True)
+        with open(service_path, "w") as f:
+            f.write(unit_content)
+        try:
+            subprocess.run(["systemctl", "--user", "enable", "fim.service"], check=True)
+        except subprocess.CalledProcessError as e:
+            print(f"Failed to enable the Service. Error : {e}") 
+
+
