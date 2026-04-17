@@ -7,10 +7,11 @@ def calculate_hash(filePath):
             dataBlock = file.read(65536)
             
             while dataBlock:
-                sha256_block.update(dataBlock) # 🔥 hashing
-                dataBlock = file.read(65536) #taking small chunks
+                sha256_block.update(dataBlock) 
+                dataBlock = file.read(65536) 
         
-        return sha256_block.hexdigest() #we used this to change the raw data into a readable format
+        return sha256_block.hexdigest() 
     except Exception as e:
         print(f"Error: {e}")
         return None
+
