@@ -4,14 +4,14 @@ import sys
 import os
 
 
-def run_integrity_check(targetDir):
-    currentHash = {}
-    allFiles = fim.get_all_file_paths(targetDir)
+def run_integrity_check(target_dir):
+    current_hash = {}
+    all_files = fim.get_all_file_paths(target_dir)
     
-    for file_path in allFiles:
-        currentHash[file_path] = fim.calculate_hash(file_path)
+    for file_path in all_files:
+        current_hash[file_path] = fim.calculate_hash(file_path)
 
-    storage = Storage(currentHash)
+    storage = Storage(current_hash)
 
     if storage.check_if_file_empty():
         print("First Run detected. Registering the program as a Startup and creating the data file for your device")

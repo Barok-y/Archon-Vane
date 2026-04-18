@@ -4,7 +4,7 @@ import sys
 import hashlib
 
 
-def register_startup(arch="nt"):
+def register_startup(arch):
     if arch == "nt":
         script_path = os.path.abspath(sys.argv[0])
         task_name = "FileIntegrityMonitor"
@@ -34,10 +34,10 @@ WantedBy=default.target
             print(f"Failed to enable the Service. Error : {e}") 
 
 
-def calculate_hash(filePath):
+def calculate_hash(file_path):
     sha256_block = hashlib.sha256()
     try:
-        with open(filePath, 'rb') as file:
+        with open(file_path, 'rb') as file:
             dataBlock = file.read(65536)
             
             while dataBlock:
@@ -50,9 +50,9 @@ def calculate_hash(filePath):
         return None
 
 
-def get_all_file_paths(rootDir):
+def get_all_file_paths(root_dir):
     fileList = []
-    for root,dir,files in os.walk(rootDir):
+    for root,dir,files in os.walk(root_dir):
         for filename in files:
             full_path = os.path.join(root, filename)
             fileList.append(full_path)
@@ -61,8 +61,8 @@ def get_all_file_paths(rootDir):
 
 
 class Storage:
-    def __init__(self, hashList: dict[str, str]):
-        self.hashList = hashList
+    def __init__(self, hash_list: dict[str, str]):
+        self.hash_list = hash_list
 
     
     def check_if_file_empty(self):
@@ -78,7 +78,7 @@ class Storage:
     def save_new_data(self):
         try:
             with open("data.txt", 'w') as file:
-                for filename,hashed in self.hashList.items():
+                for filename,hashed in self.hash_list.items():
                         file.write(f"{filename},{hashed}\n")
             return True
         except PermissionError:
@@ -97,7 +97,7 @@ class Storage:
                     line = line.strip()
                     stored_list[line.split(',')[0]] = line.split(',')[1]
             current_paths = []
-            for fileP,hashed in self.hashList.items():
+            for fileP,hashed in self.hash_list.items():
                 current_paths.append(fileP)
                 
                 if fileP in stored_list:
