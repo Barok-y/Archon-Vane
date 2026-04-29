@@ -65,7 +65,7 @@ class Storage:
         self.hash_list = hash_list
 
     
-    def check_if_file_empty(self):
+    def is_file_empty(self):
         try:
             return os.path.getsize("data.txt") == 0
         except PermissionError:
@@ -121,4 +121,30 @@ class Storage:
         except Exception:
             print("Error while saving the hashed file")
             return None
+
+
+def run_integrity_check(target_dir):
+    current_hash = {}
+    all_files = get_all_file_paths(target_dir)
+    
+    for file_path in all_files:
+        current_hash[file_path] = calculate_hash(file_path)
+
+    storage = Storage(current_hash)
+
+    if storage.is_file_empty():
+        print("First Run detected. Registering the program as a Startup and creating the data file for your device")
+        register_startup(os.name)
+        storage.save_new_data()
+    else:
+        storage.check_for_modification()
+
+
+if __name__ == "__main__":
+    target = sys.argv[1]
+    # target = r"C:\Windows\System32\drivers\etc" if os.name == "nt" else "/etc/"
+    if os.path.isdir(target):
+        run_integrity_check(target)  
+    else:
+        print("You idiot, path is wrong.")
 
